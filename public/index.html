@@ -17,33 +17,36 @@
 <section id="screen-home" class="screen active">
   <div class="home">
     <h1 class="logo">MÄX<span>CHEN</span></h1>
-    <p class="tag">Würfeln, ansagen, lügen.</p>
+    <p data-t="maexchen.wrfelnansage1" class="tag">Würfeln, ansagen, lügen.</p>
 
-    <label class="field-label" for="name">Dein Name</label>
-    <input id="name" maxlength="12" placeholder="z.&nbsp;B. Mo" autocomplete="nickname">
+    <label class="field-label" for="name" data-t="schale.deinName">Dein Name</label>
+    <input id="name" maxlength="12" placeholder="z.&nbsp;B. Mo" autocomplete="nickname"
+           data-t-attr="placeholder:schale.namePlatz">
 
     <div class="setting">
-      <span class="setting-label">Sichtbar</span>
+      <span class="setting-label" data-t="schale.sichtbar">Sichtbar</span>
       <div class="segmented">
-        <button class="seg sel" data-vis="public">Öffentlich</button>
-        <button class="seg" data-vis="private">Privat</button>
+        <button class="seg sel" data-vis="public" data-t="schale.oeffentlichKnopf">Öffentlich</button>
+        <button class="seg" data-vis="private" data-t="schale.privatKnopf">Privat</button>
       </div>
     </div>
-    <button id="createBtn" class="btn primary big">Raum eröffnen</button>
+    <button id="createBtn" class="btn primary big" data-t="schale.raumAuf">Raum eröffnen</button>
 
-    <div class="or"><span>oder beitreten</span></div>
+    <div class="or"><span data-t="schale.oder">oder beitreten</span></div>
 
-    <div class="rooms-head">Offene Räume <span id="roomsCount"></span></div>
+    <div class="rooms-head"><span data-t="schale.offeneRaeume">Offene Räume</span> <span id="roomsCount"></span></div>
     <div id="roomList" class="roomlist"></div>
 
     <div class="joinrow">
       <input id="codeInput" maxlength="5" placeholder="CODE" autocapitalize="characters"
-             autocomplete="off" spellcheck="false">
-      <button id="joinBtn" class="btn">Mit Code</button>
+             autocomplete="off" spellcheck="false" data-t-attr="placeholder:schale.codePlatz">
+      <button id="joinBtn" class="btn" data-t="schale.mitCode">Mit Code</button>
     </div>
 
-    <button id="helpBtn" class="btn ghost small">Wie geht das?</button>
-    <p class="zurueckzeile"><a class="zurueck" href="/spiele/">← Alle Spiele</a></p>
+    <button id="helpBtn" class="btn ghost small" data-t="schale.wieGeht">Wie geht das?</button>
+    <p class="zurueckzeile"><a class="zurueck" href="/spiele/" data-t="schale.alleSpiele">← Alle Spiele</a></p>
+    <!-- Fuellt sprache.js; ohne JavaScript bleibt er leer. -->
+    <div data-sprachwahl aria-label="Sprache"></div>
   </div>
 </section>
 
@@ -51,20 +54,20 @@
 <section id="screen-lobby" class="screen">
   <div class="lobby">
     <div class="codebox">
-      <span class="codebox-label">Raumcode</span>
+      <span class="codebox-label" data-t="schale.raumcode">Raumcode</span>
       <strong id="roomCode">····</strong>
       <span id="roomVis" class="codebox-vis"></span>
-      <button id="copyBtn" class="btn ghost small">Link kopieren</button>
+      <button id="copyBtn" class="btn ghost small" data-t="schale.linkKopieren">Link kopieren</button>
     </div>
 
     <div class="lobby-head">
-      <h2>Spieler <span id="lobbyCount">1/8</span></h2>
+      <h2><span data-t="schale.spielerKopf">Spieler</span> <span id="lobbyCount">1/8</span></h2>
     </div>
     <div id="playerList" class="seats"></div>
 
     <div id="hostControls" hidden>
       <div class="setting">
-        <span class="setting-label">Leben</span>
+        <span data-t="maexchen.leben2" class="setting-label">Leben</span>
         <div class="segmented">
           <button class="seg" data-leben="3">3</button>
           <button class="seg" data-leben="5">5</button>
@@ -72,29 +75,29 @@
         </div>
       </div>
       <div class="setting">
-        <span class="setting-label">Echtes Mäxchen anzweifeln</span>
+        <span data-t="maexchen.echtesmxchen3" class="setting-label">Echtes Mäxchen anzweifeln</span>
         <div class="segmented">
-          <button class="seg" data-strafe="1">kostet 1</button>
-          <button class="seg" data-strafe="2">kostet 2</button>
+          <button data-t="maexchen.kostet4" class="seg" data-strafe="1">kostet 1</button>
+          <button data-t="maexchen.kostet5" class="seg" data-strafe="2">kostet 2</button>
         </div>
       </div>
       <div class="setting">
-        <span class="setting-label">Sichtbar</span>
+        <span class="setting-label" data-t="schale.sichtbar">Sichtbar</span>
         <div class="segmented">
-          <button class="seg" data-lobbyvis="public">Öffentlich</button>
-          <button class="seg" data-lobbyvis="private">Privat</button>
+          <button class="seg" data-lobbyvis="public" data-t="schale.oeffentlichKnopf">Öffentlich</button>
+          <button class="seg" data-lobbyvis="private" data-t="schale.privatKnopf">Privat</button>
         </div>
       </div>
-      <button id="startBtn" class="btn primary big">Runde starten</button>
+      <button id="startBtn" class="btn primary big" data-t="schale.starten">Runde starten</button>
       <p id="startHint" class="hintline"></p>
     </div>
 
     <div id="guestControls" hidden>
-      <button id="readyBtn" class="btn big">Bereit!</button>
-      <p class="hintline">Der Host startet, sobald alle bereit sind.</p>
+      <button id="readyBtn" class="btn big" data-t="schale.bereitKnopf">Bereit!</button>
+      <p class="hintline" data-t="schale.hostStartet">Der Host startet, sobald alle bereit sind.</p>
     </div>
 
-    <button id="leaveBtn" class="btn ghost small">Raum verlassen</button>
+    <button id="leaveBtn" class="btn ghost small" data-t="schale.verlassen">Raum verlassen</button>
   </div>
 </section>
 
@@ -102,10 +105,10 @@
 <section id="screen-game" class="screen">
   <div class="game">
     <header class="topbar">
-      <div class="tb-runde">Runde <strong id="rundeNo">1</strong></div>
+      <div class="tb-runde"><span data-t="maexchen.runde6">Runde</span> <strong id="rundeNo">1</strong></div>
       <div id="ansageTag" class="tb-ansage" hidden></div>
-      <button id="endeBtn" class="btn ghost sm" hidden>Beenden</button>
-      <button class="btn ghost sm" data-raus>Verlassen</button>
+      <button id="endeBtn" class="btn ghost sm" hidden data-t="schale.beenden">Beenden</button>
+      <button class="btn ghost sm" data-raus data-t="schale.raus">Verlassen</button>
     </header>
 
     <main class="buehne">
@@ -131,7 +134,7 @@
       <!-- Ansagetastatur: der Server schickt die gueltigen Werte, hier kann
            also gar nichts Ungueltiges angeboten werden. -->
       <div id="ansageBox" class="ansagebox" hidden>
-        <p class="ansage-kopf" id="ansageKopf">Was sagst du an?</p>
+        <p data-t="maexchen.wassagstduan7" class="ansage-kopf" id="ansageKopf">Was sagst du an?</p>
         <div id="ansageGitter" class="ansage-gitter"></div>
         <p class="ansage-fuss" id="ansageFuss"></p>
       </div>
@@ -148,37 +151,37 @@
 <!-- ------------------------------------------------------------------ -->
 <section id="screen-final" class="screen">
   <div class="final">
-    <h2 class="final-title">Endstand</h2>
+    <h2 class="final-title" data-t="schale.endstand">Endstand</h2>
     <p id="finalSub" class="hintline"></p>
     <ol id="podium" class="podium"></ol>
-    <button id="againBtn" class="btn big">Nochmal!</button>
-    <p id="againHint" class="hintline">Der Host holt alle zurück in den Warteraum.</p>
-    <button class="btn ghost small" data-raus>Raum verlassen</button>
+    <button id="againBtn" class="btn big" data-t="schale.nochmal">Nochmal!</button>
+    <p id="againHint" class="hintline" data-t="schale.zurueckWarteraum">Der Host holt alle zurück in den Warteraum.</p>
+    <button class="btn ghost small" data-raus data-t="schale.verlassen">Raum verlassen</button>
   </div>
 </section>
 
 <div id="help" hidden>
   <div class="help-inner">
-    <h2>So läuft das</h2>
+    <h2 data-t="schale.soLaeuft">So läuft das</h2>
     <ul>
-      <li><b>Zwei Würfel unter dem Becher.</b> Du schüttelst, du siehst sie –
+      <li data-t-html="maexchen.zweiwrfelunt8"><b>Zwei Würfel unter dem Becher.</b> Du schüttelst, du siehst sie –
           sonst niemand.</li>
-      <li><b>Dann sagst du an,</b> was du angeblich hast. Deine Ansage muss die
+      <li data-t-html="maexchen.dannsagstdua9"><b>Dann sagst du an,</b> was du angeblich hast. Deine Ansage muss die
           vorherige überbieten. Ob sie stimmt, ist deine Sache.</li>
-      <li><b>Der Nächste hat zwei Möglichkeiten:</b> glauben und selbst würfeln –
+      <li data-t-html="maexchen.dernchstehat10"><b>Der Nächste hat zwei Möglichkeiten:</b> glauben und selbst würfeln –
           oder <i>Ich glaub’s nicht</i> und aufdecken.</li>
-      <li><b>Aufgedeckt wird abgerechnet:</b> war gelogen, verliert der Ansager
+      <li data-t-html="maexchen.aufgedecktwi11"><b>Aufgedeckt wird abgerechnet:</b> war gelogen, verliert der Ansager
           ein Leben. War es wahr, verliert der Zweifler eins.</li>
-      <li><b>Die Rangfolge:</b> 31 ist das Schlechteste, dann aufsteigend bis 65.
+      <li data-t-html="maexchen.dierangfolge12"><b>Die Rangfolge:</b> 31 ist das Schlechteste, dann aufsteigend bis 65.
           Darüber die Doppel (11 bis 66). Und ganz oben, unschlagbar: die
           <b>21 – das Mäxchen</b>.</li>
-      <li><b>Nach einem angesagten Mäxchen</b> gibt es nichts mehr zu überbieten.
+      <li data-t-html="maexchen.nacheinemang13"><b>Nach einem angesagten Mäxchen</b> gibt es nichts mehr zu überbieten.
           Der Nächste kann nur noch aufdecken – und zahlt doppelt, wenn es
           stimmt.</li>
-      <li><b>Wer keine Leben mehr hat, ist raus.</b> Der Letzte am Tisch
+      <li data-t-html="maexchen.werkeinelebe14"><b>Wer keine Leben mehr hat, ist raus.</b> Der Letzte am Tisch
           gewinnt.</li>
     </ul>
-    <button id="helpClose" class="btn">Alles klar</button>
+    <button id="helpClose" class="btn" data-t="schale.allesKlar">Alles klar</button>
   </div>
 </div>
 

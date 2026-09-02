@@ -4,6 +4,13 @@
 // fertige Ansagemoeglichkeiten mit Beschriftung – so gibt es keine zweite,
 // womoeglich abweichende Wertetabelle.
 
+import { starteSprache, t, uebersetze } from "./sprache.js";
+import { WOERTER } from "./texte.js";
+
+// Vor allem, was zeichnet: der Warteraum soll gleich in der richtigen
+// Sprache dastehen. Deutsch steht im HTML und in den Aufrufen hier.
+starteSprache(WOERTER);
+
 const $ = (id) => document.getElementById(id);
 
 // Sitzplatz-Tierchen. Gleiche Liste und gleiche Ableitung wie in den anderen
@@ -132,7 +139,7 @@ function connect() {
   };
 
   sock.onclose = () => {
-    setStatus("Verbindung weg – neuer Versuch …");
+    setStatus(t("c.weg", {}, "Verbindung weg – neuer Versuch …"));
     setTimeout(connect, retryIn);
     retryIn = Math.min(retryIn * 1.8, 8000);
   };
@@ -223,8 +230,9 @@ function renderRooms(list) {
   const box = $("roomList");
   $("roomsCount").textContent = list.length ? `(${list.length})` : "";
   if (!list.length) {
-    box.innerHTML = `<p class="rooms-empty">Gerade ist kein Raum offen.
-      Eröffne einen – er erscheint dann bei den anderen in der Liste.</p>`;
+    box.innerHTML = `<p class="rooms-empty">${
+      t("c.keinRaum", {}, "Gerade ist kein Raum offen. Eröffne einen – er erscheint dann bei den anderen in der Liste.")
+    }</p>`;
     return;
   }
   box.innerHTML = list.map((r) => `
@@ -298,7 +306,7 @@ $("createBtn").addEventListener("click", () => {
 
 $("joinBtn").addEventListener("click", () => {
   const code = $("codeInput").value.toUpperCase().trim();
-  if (code.length < 3) return toast("Bitte den vierstelligen Code eingeben");
+  if (code.length < 3) return toast(t("c.codeBitte", {}, "Bitte den vierstelligen Code eingeben"));
   joinCode(code);
 });
 
@@ -329,7 +337,9 @@ function renderRoom() {
   const da = r.players.filter((p) => p.connected).length;
   $("lobbyCount").textContent = `${da}/${r.maxPlayers}`;
   $("roomVis").textContent =
-    (r.isPublic ? "Öffentlich – steht in der Liste" : "Privat – nur mit Code") +
+    (r.isPublic
+      ? t("c.oeffentlich", {}, "Öffentlich – steht in der Liste")
+      : t("c.privat", {}, "Privat – nur mit Code")) +
     ` · ${r.settings.leben} Leben`;
 
   const list = $("playerList");
@@ -342,15 +352,22 @@ function renderRoom() {
       (p?.ready ? " ready" : "") + (p && !p.connected ? " off" : "");
     if (!p) {
       card.innerHTML =
-        `<div class="av">🪑</div><div class="nm">frei</div><div class="st">wartet</div>`;
+        `<div class="av">🪑</div><div class="nm">${t("c.frei", {}, "frei")}</div>` +
+        `<div class="st">${t("c.wartet", {}, "wartet")}</div>`;
     } else {
       card.innerHTML = `
         <div class="av">${avatarFor(p.id)}</div>
-        <div class="nm">${escapeHtml(p.name)}${p.id === state.you ? " (du)" : ""}</div>
+        <div class="nm">${escapeHtml(p.name)}${p.id === state.you ? t("c.du", {}, " (du)") : ""}</div>
         <div class="st">${
-        !p.connected ? "weg" : p.host ? "startet" : p.ready ? "✓ bereit" : "wartet"
+        !p.connected
+          ? t("mx.weg", {}, "weg")
+          : p.host
+          ? t("mx.startet", {}, "startet")
+          : p.ready
+          ? t("mx.bereit", {}, "✓ bereit")
+          : t("c.wartet", {}, "wartet")
       }</div>
-        ${p.host ? '<div class="host">HOST</div>' : ""}`;
+        ${p.host ? `<div class="host">${t("c.host", {}, "HOST")}</div>` : ""}`;
     }
     list.append(card);
   }
@@ -375,12 +392,14 @@ function renderRoom() {
   const allReady = others.every((p) => p.ready);
   $("startBtn").disabled = here.length < 2 || !allReady;
   $("startHint").textContent = here.length < 2
-    ? "Zu zweit geht es los – allein glaubt einem niemand etwas."
+    ? t("mx.zuZweit", {}, "Zu zweit geht es los – allein glaubt einem niemand etwas.")
     : allReady
-    ? "Alle bereit!"
-    : "Warten auf die anderen …";
+    ? t("c.alleBereit", {}, "Alle bereit!")
+    : t("mx.warten", {}, "Warten auf die anderen …");
 
-  $("readyBtn").textContent = me?.ready ? "Doch nicht bereit" : "Bereit!";
+  $("readyBtn").textContent = me?.ready
+    ? t("mx.dochNicht", {}, "Doch nicht bereit")
+    : t("schale.bereitKnopf", {}, "Bereit!");
   $("readyBtn").classList.toggle("on", !!me?.ready);
 }
 
@@ -415,7 +434,7 @@ $("copyBtn").addEventListener("click", async () => {
   const link = location.origin + location.pathname + "#" + (state.code ?? "");
   try {
     await navigator.clipboard.writeText(link);
-    toast("Link kopiert");
+    toast(t("schale.kopiert", {}, "Link kopiert"));
   } catch {
     // Ohne Zwischenablage (http, altes Handy) bleibt nur Vorlesen.
     toast(link);
@@ -464,16 +483,16 @@ function renderZug() {
   }
 
   $("dranAv").textContent = avatarFor(z.amZugId);
-  $("dranName").textContent = binDran ? "Du" : z.amZugName;
+  $("dranName").textContent = binDran ? t("mx.du", {}, "Du") : z.amZugName;
   $("dranRolle").textContent = !z.amZugDa
-    ? "ist gerade weg"
+    ? t("mx.istWeg", {}, "ist gerade weg")
     : z.schritt === "wuerfeln"
-    ? (binDran ? "hast den Becher" : "hat den Becher")
+    ? (binDran ? t("mx.hastBecher", {}, "hast den Becher") : t("mx.hatBecher", {}, "hat den Becher"))
     : z.schritt === "ansagen"
-    ? (binDran ? "sagst an" : "sagt gleich an")
+    ? (binDran ? t("mx.sagstAn", {}, "sagst an") : t("mx.sagtAn", {}, "sagt gleich an"))
     : z.schritt === "zweifeln"
-    ? (binDran ? "glaubst du das?" : "überlegt")
-    : "aufgedeckt";
+    ? (binDran ? t("mx.glaubstDu", {}, "glaubst du das?") : t("mx.ueberlegt", {}, "überlegt"))
+    : t("mx.aufgedeckt", {}, "aufgedeckt");
 
   // --- Becher ---------------------------------------------------------------
   const auf = $("aufdeckung");
@@ -484,33 +503,50 @@ function renderZug() {
   if (z.schritt === "aufdeckung" && z.aufdeckung) {
     const a = z.aufdeckung;
     zeigeWuerfel(a.wurf);
-    $("becherText").textContent =
-      `${a.ansagerName} sagte ${a.ansageText} – gewürfelt war ${a.wurfText}.`;
+    $("becherText").textContent = t(
+      "mx.sagteWurf",
+      { name: a.ansagerName, ansage: a.ansageText, wurf: a.wurfText },
+      `${a.ansagerName} sagte ${a.ansageText} – gewürfelt war ${a.wurfText}.`,
+    );
     becher.classList.toggle("gelogen", !a.gedeckt);
     becher.classList.toggle("gedeckt", a.gedeckt);
 
-    const wer = a.verliererId === state.you ? "Du verlierst" : `${a.verliererName} verliert`;
+    const wer = a.verliererId === state.you
+      ? t("mx.duVerlierst", {}, "Du verlierst")
+      : t("mx.verliert", { name: a.verliererName }, `${a.verliererName} verliert`);
     auf.innerHTML = `
       <p class="auf-urteil ${a.gedeckt ? "wahr" : "luege"}">
-        ${a.gedeckt ? "Die Ansage war gedeckt." : "Gelogen!"}
+        ${
+      a.gedeckt
+        ? t("mx.gedeckt", {}, "Die Ansage war gedeckt.")
+        : t("mx.gelogen", {}, "Gelogen!")
+    }
       </p>
       <p class="auf-folge">${escapeHtml(wer)}
-        ${a.strafe === 2 ? "<b>zwei Leben</b>" : "ein Leben"}.
-        ${a.raus ? "<b>Und ist raus.</b>" : ""}</p>
+        ${
+      a.strafe === 2
+        ? t("mx.zweiLeben", {}, "<b>zwei Leben</b>")
+        : t("mx.einLeben", {}, "ein Leben")
+    }.
+        ${a.raus ? t("mx.undRaus", {}, "<b>Und ist raus.</b>") : ""}</p>
       ${
       a.strafe === 2
-        ? '<p class="auf-klein">Ein echtes Mäxchen anzuzweifeln kostet doppelt.</p>'
+        ? `<p class="auf-klein">${
+          t("mx.doppelt", {}, "Ein echtes Mäxchen anzuzweifeln kostet doppelt.")
+        }</p>`
         : ""
     }`;
   } else {
     becher.classList.remove("gelogen", "gedeckt");
     zeigeWuerfel(z.meinWurf);
     $("becherText").textContent = z.meinWurf
-      ? "Nur du siehst das."
+      ? t("mx.nurDu", {}, "Nur du siehst das.")
       : z.schritt === "wuerfeln"
-      ? (binDran ? "Schütteln!" : `${z.amZugName} schüttelt gleich.`)
+      ? (binDran
+        ? t("mx.schuetteln", {}, "Schütteln!")
+        : t("mx.schuetteltGleich", { name: z.amZugName }, `${z.amZugName} schüttelt gleich.`))
       : z.schritt === "ansagen"
-      ? `${z.amZugName} hat gewürfelt.`
+      ? t("mx.hatGewuerfelt", { name: z.amZugName }, `${z.amZugName} hat gewürfelt.`)
       : "";
   }
 
@@ -519,8 +555,8 @@ function renderZug() {
   box.hidden = !(binDran && z.schritt === "ansagen" && z.moeglich);
   if (!box.hidden) {
     $("ansageKopf").textContent = z.ansage == null
-      ? "Sag an – frei heraus."
-      : `Höher als ${z.ansageText}:`;
+      ? t("mx.sagAn", {}, "Sag an – frei heraus.")
+      : t("mx.hoeherAls", { was: z.ansageText }, `Höher als ${z.ansageText}:`);
     const gitter = $("ansageGitter");
     gitter.textContent = "";
     for (const m of z.moeglich) {
@@ -532,8 +568,8 @@ function renderZug() {
     }
     const gedeckte = z.moeglich.filter((m) => m.gedeckt).length;
     $("ansageFuss").textContent = gedeckte
-      ? "Grün ist von deinem Wurf gedeckt. Alles andere ist gelogen – was völlig erlaubt ist."
-      : "Dein Wurf deckt nichts davon. Du musst lügen.";
+      ? t("mx.gruenGedeckt", {}, "Grün ist von deinem Wurf gedeckt. Alles andere ist gelogen – was völlig erlaubt ist.")
+      : t("mx.musstLuegen", {}, "Dein Wurf deckt nichts davon. Du musst lügen.");
   }
 
   // --- Knoepfe --------------------------------------------------------------
@@ -543,42 +579,53 @@ function renderZug() {
 
   if (z.schritt === "wuerfeln") {
     if (binDran) {
-      akt.append(knopf("Becher schütteln", "primary big", () => send({ t: "schuetteln" })));
-      hint = "Zwei Würfel, nur für dich.";
+      akt.append(knopf(t("mx.becherSchuetteln", {}, "Becher schütteln"), "primary big",
+        () => send({ t: "schuetteln" })));
+      hint = t("mx.zweiWuerfel", {}, "Zwei Würfel, nur für dich.");
     } else {
       hint = z.amZugDa
-        ? `${z.amZugName} ist am Zug.`
-        : `${z.amZugName} ist gerade weg.`;
+        ? t("mx.istAmZug", { name: z.amZugName }, `${z.amZugName} ist am Zug.`)
+        : t("mx.istGeradeWeg", { name: z.amZugName }, `${z.amZugName} ist gerade weg.`);
     }
   } else if (z.schritt === "ansagen") {
-    if (!binDran) hint = `${z.amZugName} überlegt, was er ansagt.`;
+    if (!binDran) {
+      hint = t("mx.ueberlegtAnsage", { name: z.amZugName }, `${z.amZugName} überlegt, was er ansagt.`);
+    }
   } else if (z.schritt === "zweifeln") {
     if (binDran) {
       if (z.kannGlauben) {
-        akt.append(knopf("Ich glaube", "wahl glaub", () => send({ t: "glauben" })));
-        akt.append(knopf("Ich glaub’s nicht", "wahl zweifel", () => send({ t: "aufdecken" })));
-        hint = `Glaubst du, wird geschüttelt – und du musst ${z.ansageText} überbieten.`;
+        akt.append(knopf(t("mx.ichGlaube", {}, "Ich glaube"), "wahl glaub", () => send({ t: "glauben" })));
+        akt.append(knopf(t("mx.glaubNicht", {}, "Ich glaub’s nicht"), "wahl zweifel",
+          () => send({ t: "aufdecken" })));
+        hint = t("mx.glaubstDuHint", { was: z.ansageText },
+          `Glaubst du, wird geschüttelt – und du musst ${z.ansageText} überbieten.`);
       } else {
-        akt.append(knopf("Aufdecken", "wahl zweifel big", () => send({ t: "aufdecken" })));
-        hint = "Ein Mäxchen lässt sich nicht überbieten. Aufdecken ist alles, was bleibt – und kostet dich zwei Leben, wenn es stimmt.";
+        akt.append(knopf(t("mx.aufdecken", {}, "Aufdecken"), "wahl zweifel big",
+          () => send({ t: "aufdecken" })));
+        hint = t("mx.maexchenHint", {}, "Ein Mäxchen lässt sich nicht überbieten. Aufdecken ist alles, was bleibt – und kostet dich zwei Leben, wenn es stimmt.");
       }
     } else {
-      hint = `${z.amZugName} entscheidet: glauben oder aufdecken.`;
+      hint = t("mx.entscheidet", { name: z.amZugName },
+        `${z.amZugName} entscheidet: glauben oder aufdecken.`);
     }
   } else if (z.schritt === "aufdeckung") {
     const a = z.aufdeckung;
     const beteiligt = state.you === a?.zweiflerId || state.you === a?.ansagerId;
     if (beteiligt || isHost) {
-      akt.append(knopf("Weiter", "primary big", () => send({ t: "weiter" })));
+      akt.append(knopf(t("mx.weiter", {}, "Weiter"), "primary big", () => send({ t: "weiter" })));
       // Wer verloren hat, faengt an – das ist die Regel, und sie erklaert sich
       // am besten genau hier.
       hint = a?.raus
-        ? "Der Nächste fängt die neue Runde an."
+        ? t("mx.naechsterFaengt", {}, "Der Nächste fängt die neue Runde an.")
         : a
-        ? `${a.verliererId === state.you ? "Du fängst" : a.verliererName + " fängt"} die nächste Runde an.`
+        ? t(
+          "mx.faengtAn",
+          { wer: a.verliererId === state.you ? t("mx.duFaengst", {}, "Du fängst") : a.verliererName + t("mx.faengt", {}, " fängt") },
+          `${a.verliererId === state.you ? "Du fängst" : a.verliererName + " fängt"} die nächste Runde an.`,
+        )
         : "";
     } else {
-      hint = "Weiter geht’s gleich.";
+      hint = t("mx.gleichWeiter", {}, "Weiter geht’s gleich.");
     }
   }
 
@@ -586,9 +633,11 @@ function renderZug() {
   // fremde nur der Host und nur bei Abwesenheit.
   if (z.schritt !== "aufdeckung") {
     if (binDran) {
-      akt.append(knopf("Aussetzen", "ghost sm", () => send({ t: "ueberspringen" })));
+      akt.append(knopf(t("mx.aussetzen", {}, "Aussetzen"), "ghost sm",
+        () => send({ t: "ueberspringen" })));
     } else if (isHost && !z.amZugDa) {
-      akt.append(knopf("Überspringen", "ghost sm", () => send({ t: "ueberspringen" })));
+      akt.append(knopf(t("mx.ueberspringen", {}, "Überspringen"), "ghost sm",
+        () => send({ t: "ueberspringen" })));
     }
   }
 
@@ -629,7 +678,8 @@ $("endeBtn").addEventListener("click", () => send({ t: "ende" }));
 function renderFinal(msg) {
   show("final");
   const t = msg.tabelle;
-  $("finalSub").textContent = `${msg.runden} Runde${msg.runden === 1 ? "" : "n"} gespielt`;
+  $("finalSub").textContent = t("mx.rundenGespielt", { n: msg.runden },
+    `${msg.runden} Runde${msg.runden === 1 ? "" : "n"} gespielt`);
 
   const ol = $("podium");
   ol.textContent = "";
@@ -637,11 +687,11 @@ function renderFinal(msg) {
     const li = document.createElement("li");
     li.className = "podest" + (p.id === state.you ? " me" : "") + (p.platz === 1 ? " sieg" : "");
     const titel = p.platz === 1
-      ? "gewinnt"
+      ? t("mx.gewinnt", {}, "gewinnt")
       : p.entlarvt > p.ertappt
-      ? `${p.entlarvt}× jemanden entlarvt`
+      ? t("mx.entlarvt", { n: p.entlarvt }, `${p.entlarvt}× jemanden entlarvt`)
       : p.ertappt
-      ? `${p.ertappt}× beim Lügen erwischt`
+      ? t("mx.ertappt", { n: p.ertappt }, `${p.ertappt}× beim Lügen erwischt`)
       : "";
     li.innerHTML = `
       <span class="podest-platz">${p.platz}.</span>
@@ -655,8 +705,8 @@ function renderFinal(msg) {
   const isHost = state.room?.hostId === state.you;
   $("againBtn").hidden = !isHost;
   $("againHint").textContent = isHost
-    ? "Zurück in den Warteraum – dort könnt ihr die Leben umstellen."
-    : "Der Host holt alle zurück in den Warteraum.";
+    ? t("mx.zurueckWarteraum", {}, "Zurück in den Warteraum – dort könnt ihr die Leben umstellen.")
+    : t("schale.zurueckWarteraum", {}, "Der Host holt alle zurück in den Warteraum.");
 }
 
 $("againBtn").addEventListener("click", () => send({ t: "again" }));
